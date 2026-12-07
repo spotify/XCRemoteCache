@@ -114,6 +114,23 @@ class Prebuild {
                 try globalCacheSwitcher.disable()
             }
             throw NetworkClientError.timeout
+        } catch NetworkClientError.unsuccessfulResponse(status: 404) {
+            // When meta file is not found, provide clear diagnostics about configuration mismatch
+            let commitInfo = "commit \(commit)"
+            errorLog("""
+            Remote cache artifact not found for \(commitInfo).
+            This may mean:
+            1. The producer has not uploaded artifacts for this commit
+            2. Configuration or platform mismatch between producer and consumer
+            3. The artifact was evicted from the cache
+            Suggested actions:
+            - Run 'xcprepare' again to find the best available commit
+            - Verify the producer configuration matches the consumer
+            - Check that the cache server is accessible
+            """)
+            // Disable remote cache for this target and fallback to local compilation
+            try globalCacheSwitcher.disable()
+            return .incompatible
         }
     }
 
