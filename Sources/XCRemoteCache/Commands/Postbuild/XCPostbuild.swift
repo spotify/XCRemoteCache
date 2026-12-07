@@ -50,6 +50,12 @@ public class XCPostbuild {
             exit(1, "FATAL: Postbuild initialization failed with error: \(error)")
         }
 
+        // Create a timeout monitor for the postbuild step
+        let timeoutMonitor = PostbuildStepTimeoutMonitor(
+            timeout: config.postbuildStepTimeout,
+            targetName: context.targetName
+        )
+
         // Postbuild cannot disable marker, so NoopMarkerWriter used instead of a real file writer
         let modeController = PhaseCacheModeController(
             tempDir: context.targetTempDir,
@@ -280,6 +286,7 @@ public class XCPostbuild {
             )
 
             // Trigger build completion
+            try timeoutMonitor.check()
             if context.disabled {
                 infoLog("XCRC fully disabled for \(context.targetName), \(context.platform), \(context.configuration)")
                 // Cutoff the process is disabled, but generate an "empty" list of dependencies
@@ -296,6 +303,7 @@ public class XCPostbuild {
 
 
             // Trigger uploading the artifact
+            try timeoutMonitor.check()
             switch (context.mode, try modeController.isEnabled(), context.remoteCommit) {
             case (.producerFast, true, .available(commit: let commitToReuse)):
                 // Upload only updated meta. Artifact zip is already on a remote server

@@ -157,6 +157,8 @@ public struct XCRemoteCacheConfig: Encodable {
     var gracefullyHandleMissingCommonSha: Bool = false
     /// Enable experimental integration with swift driver, added in Xcode 14
     var enableSwiftDriverIntegration: Bool = false
+    /// Timeout in seconds for the postbuild step. If exceeded, the step fails with a timeout error
+    var postbuildStepTimeout: TimeInterval = 300
 }
 
 extension XCRemoteCacheConfig {
@@ -218,6 +220,7 @@ extension XCRemoteCacheConfig {
         merge.gracefullyHandleMissingCommonSha =
             scheme.gracefullyHandleMissingCommonSha ?? gracefullyHandleMissingCommonSha
         merge.enableSwiftDriverIntegration = scheme.enableSwiftDriverIntegration ?? enableSwiftDriverIntegration
+        merge.postbuildStepTimeout = scheme.postbuildStepTimeout ?? postbuildStepTimeout
         return merge
     }
 
@@ -287,6 +290,7 @@ struct ConfigFileScheme: Decodable {
     let irrelevantDependenciesPaths: [String]?
     let gracefullyHandleMissingCommonSha: Bool?
     let enableSwiftDriverIntegration: Bool?
+    let postbuildStepTimeout: TimeInterval?
 
     // Yams library doesn't support encoding strategy, see https://github.com/jpsim/Yams/issues/84
     enum CodingKeys: String, CodingKey {
@@ -339,6 +343,7 @@ struct ConfigFileScheme: Decodable {
         case irrelevantDependenciesPaths = "irrelevant_dependencies_paths"
         case gracefullyHandleMissingCommonSha = "gracefully_handle_missing_common_sha"
         case enableSwiftDriverIntegration = "enable_swift_driver_integration"
+        case postbuildStepTimeout = "postbuild_step_timeout"
     }
 }
 
