@@ -77,6 +77,18 @@ public class XCIntegrate {
             let binariesDir = commandURL.deletingLastPathComponent()
 
             let srcRoot: URL = URL(fileURLWithPath: projectPath).deletingLastPathComponent()
+
+            // Check if this is an SPM project
+            let spmDetector = DefaultSPMProjectDetector(fileManager: fileManager)
+            if spmDetector.detectSPMProject(at: srcRoot) {
+                printWarning(
+                    "Detected Swift Package Manager project at \(srcRoot.path). " +
+                    "SPM does not allow customizing Build Settings, so XCRemoteCache " +
+                    "cannot specify clang and swiftc wrappers. SPM dependencies are " +
+                    "not supported by XCRemoteCache. Proceeding with standard integration."
+                )
+            }
+
             let config = try XCRemoteCacheConfigReader(srcRootPath: srcRoot.path, fileReader: fileManager)
                 .readConfiguration()
 
